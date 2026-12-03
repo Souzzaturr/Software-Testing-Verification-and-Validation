@@ -1,5 +1,5 @@
 '''
-RT001 - Manter Atas
+CT001 - Manter Atas
 
 Objetivo: Permitir o ciclo de consulta, geração, arquivamento e exclusão de atas
 

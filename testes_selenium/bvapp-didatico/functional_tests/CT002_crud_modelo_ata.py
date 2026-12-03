@@ -1,5 +1,5 @@
 '''
-GAA001: Criação de Modelos de Ata
+CT002: Criação de Modelos de Ata
 
 Objetivo: Permitir que o usuário possa cadastrar novos Modelos de Ata.
 
