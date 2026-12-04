@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Modelos de Ata</title>
+</head>
+<body>
+  <h1 data-testid="titulo-listagem-modelos">Modelos de Ata</h1>
+
+  <section>
+    <label for="filtro-nome">Nome</label>
+    <input id="filtro-nome" type="text">
+    <label for="filtro-quantidade-minima">Quantidade mínima</label>
+<input id="filtro-quantidade-minima" type="number">
+
+<label for="filtro-quantidade-maxima">Quantidade máxima</label>
+<input id="filtro-quantidade-maxima" type="number">
+
+<label for="filtro-data-minima">Data mínima</label>
+<input id="filtro-data-minima" type="text">
+
+<label for="filtro-data-maxima">Data máxima</label>
+<input id="filtro-data-maxima" type="text">
+
+<label for="filtro-status">Status</label>
+<select id="filtro-status">
+  <option value="Ativo">Ativo</option>
+  <option value="Desativado">Desativado</option>
+  <option value="Todos">Todos</option>
+</select>
+
+<button id="btn-aplicar-filtros" type="button">Aplicar filtros</button>
+</section>
+
+  <button id="btn-criar-modelo-ata" type="button">Criar novo Modelo de Ata</button>
+  <div data-testid="mensagem-sucesso" hidden>Modelo salvo com sucesso.</div>
+
+  <section data-testid="lista-modelos-ata">
+    <div id="modelos"></div>
+  </section>
+
+  <div id="popup-modelo-ata" hidden>
+    <form id="form-modelo-ata">
+      <section id="sessao-cabecalho">
+        <label for="estrutura-cabecalho">Estrutura do cabeçalho</label>
+        <textarea id="estrutura-cabecalho"></textarea>
+      </section>
+       <section id="sessao-variaveis">
+    <div id="campos-variaveis"></div>
+    <button id="btn-adicionar-variavel" type="button">Adicionar campo de variável</button>
+  </section>
+
+  <button id="btn-salvar-modelo" type="submit">Salvar Modelo de Ata</button>
+</form>
+</div>
+
+  <script>
+    (() => {
+      const modelos = [
+  { id: "1", nome: "Modelo de Ata", quantidade: 2, data: "15/06/2025", status: "Ativo" },
+  { id: "2", nome: "Modelo de Ata Desativado", quantidade: 3, data: "20/06/2025", status: "Desativado" },
+  { id: "3", nome: "Modelo de Ata de Reunião Ordinária", quantidade: 5, data: "10/01/2025", status: "Ativo" },
+  { id: "4", nome: "Modelo de Ata de Reunião Extraordinária", quantidade: 7, data: "22/02/2025", status: "Ativo" },
+  { id: "5", nome: "Modelo de Ata de Assembleia Geral", quantidade: 9, data: "05/03/2025", status: "Ativo" },
+  { id: "6", nome: "Modelo de Ata de Conselho", quantidade: 4, data: "18/03/2025", status: "Ativo" },
+  { id: "7", nome: "Modelo de Ata de Comitê", quantidade: 6, data: "02/04/2025", status: "Ativo" },
+  { id: "8", nome: "Modelo de Ata de Reunião de Diretoria", quantidade: 8, data: "14/04/2025", status: "Ativo" },
+  { id: "9", nome: "Modelo de Ata de Reunião de Equipe", quantidade: 3, data: "29/05/2025", status: "Ativo" },
+  { id: "10", nome: "Modelo de Ata de Planejamento", quantidade: 10, data: "11/06/2025", status: "Ativo" },
+  { id: "11", nome: "Modelo de Ata de Aprovação", quantidade: 2, data: "23/07/2025", status: "Ativo" },
+  { id: "12", nome: "Modelo de Ata de Eleição", quantidade: 5, data: "08/08/2025", status: "Ativo" },
+  { id: "13", nome: "Modelo de Ata de Posse", quantidade: 4, data: "19/09/2025", status: "Ativo" },
+  { id: "14", nome: "Modelo de Ata de Encerramento", quantidade: 7, data: "03/10/2025", status: "Ativo" },
+  { id: "15", nome: "Modelo de Ata de Reunião Financeira", quantidade: 6, data: "17/11/2025", status: "Ativo" },
+  { id: "16", nome: "Modelo de Ata de Reunião Administrativa", quantidade: 8, data: "09/12/2025", status: "Ativo" },
+  { id: "17", nome: "Modelo de Ata de Reunião de Projeto", quantidade: 3, data: "12/01/2026", status: "Ativo" },
+  { id: "18", nome: "Modelo de Ata de Reunião de Associados", quantidade: 9, data: "25/02/2026", status: "Ativo" },
+  { id: "19", nome: "Modelo de Ata de Deliberação", quantidade: 5, data: "07/03/2026", status: "Ativo" },
+  { id: "20", nome: "Modelo de Ata de Reunião de Auditoria", quantidade: 4, data: "16/04/2026", status: "Ativo" },
+  { id: "21", nome: "Modelo de Ata de Reunião de Diretoria Desativado", quantidade: 6, data: "21/05/2026", status: "Desativado" },
+  { id: "22", nome: "Modelo de Ata de Reunião de Conselho Desativado", quantidade: 2, data: "30/06/2026", status: "Desativado" },
+  { id: "23", nome: "Modelo de Ata de Reunião de Planejamento Desativado", quantidade: 8, data: "13/07/2026", status: "Desativado" },
+  { id: "24", nome: "Modelo de Ata de Assembleia Desativado", quantidade: 10, data: "04/08/2026", status: "Desativado" }
+];
+
+      const lista = document.getElementById("modelos");
+      const popup = document.getElementById("popup-modelo-ata");
+      let proximoId = 3;
+
+      function renderizar(filtros = {}) {
+        lista.replaceChildren();
+
+        const status = filtros.status || "Ativo";
+        const encontrados = modelos.filter(modelo => {
+          if (status !== "Todos" && modelo.status !== status) return false;
+          if (filtros.nome && !modelo.nome.toLowerCase().includes(filtros.nome.toLowerCase())) return false;
+
+          const minimo = Number(filtros.minimo);
+          const maximo = Number(filtros.maximo);
+          if (filtros.minimo && modelo.quantidade < minimo) return false;
+          if (filtros.maximo && modelo.quantidade > maximo) return false;
+
+          const paraData = texto => {
+            if (!texto) return null;
+            const [dia, mes, ano] = texto.split("/");
+            return new Date(Number(ano), Number(mes) - 1, Number(dia));
+          };
+
+          const dataModelo = paraData(modelo.data);
+          if (filtros.dataMinima && dataModelo < paraData(filtros.dataMinima)) return false;
+          if (filtros.dataMaxima && dataModelo > paraData(filtros.dataMaxima)) return false;
+          return true;
+        });
+
+        encontrados.forEach(modelo => {
+          const item = document.createElement("article");
+          item.dataset.testid = "modelo-ata-item";
+          item.dataset.modeloId = modelo.id;
+          item.dataset.status = modelo.status;
+
+          item.innerHTML = `
+            <div data-testid="modelo-nome"></div>
+            <div data-testid="modelo-quantidade-variaveis"></div>
+            <div data-testid="modelo-data-criacao"></div>
+            ${modelo.status === "Desativado" ? '<div data-testid="modelo-status-desativado">Desativada</div>' : ""}
+          `;
+
+          item.querySelector('[data-testid="modelo-nome"]').textContent = modelo.nome;
+          item.querySelector('[data-testid="modelo-quantidade-variaveis"]').textContent = modelo.quantidade;
+          item.querySelector('[data-testid="modelo-data-criacao"]').textContent = modelo.data;
+          lista.appendChild(item);
+        });
+      }
+
+      document.getElementById("btn-aplicar-filtros").addEventListener("click", () => {
+        renderizar({
+          nome: document.getElementById("filtro-nome").value.trim(),
+          minimo: document.getElementById("filtro-quantidade-minima").value,
+          maximo: document.getElementById("filtro-quantidade-maxima").value,
+          dataMinima: document.getElementById("filtro-data-minima").value.trim(),
+          dataMaxima: document.getElementById("filtro-data-maxima").value.trim(),
+          status: document.getElementById("filtro-status").value
+        });
+      });
+
+      document.getElementById("btn-criar-modelo-ata").addEventListener("click", () => {
+        popup.hidden = false;
+      });
+
+      document.getElementById("btn-adicionar-variavel").addEventListener("click", () => {
+        const campo = document.createElement("div");
+        campo.dataset.testid = "campo-variavel";
+        campo.innerHTML = `
+          <label>Nome da variável
+            <input type="text" data-testid="nome-variavel" class="nome-variavel">
+          </label>
+          <label>Identificador da variável
+            <input type="text" data-testid="identificador-variavel" class="identificador-variavel">
+          </label>
+          <button type="button">Excluir</button>
+        `;
+        campo.querySelector("button").addEventListener("click", () => campo.remove());
+        document.getElementById("campos-variaveis").appendChild(campo);
+      });
+
+      document.getElementById("form-modelo-ata").addEventListener("submit", event => {
+        event.preventDefault();
+
+        variaveisNome = document.querySelectorAll(".nome-variavel");
+        variaveisIdentificador = document.querySelectorAll(".identificador-variavel")
+        cabecalho = document.getElementById("estrutura-cabecalho")
+
+        variaveisInconsistentes = false;
+
+        variaveisNome.forEach((variavel) => {
+          if (variavel.value.trim().length === 0) {
+            variaveisInconsistentes = true;
+          }
+        })
+
+        variaveisIdentificador.forEach((identificador) => {
+          if (!cabecalho.value.includes(identificador.value)) {
+            variaveisInconsistentes = true;
+          }
+        })
+
+        if (variaveisInconsistentes) {
+          return;
+        }
+
+        const quantidade = document.querySelectorAll("[data-testid='campo-variavel']").length;
+        modelos.push({
+          id: String(proximoId++),
+          nome: "Modelo de Ata",
+          quantidade,
+          data: "15/06/2025",
+          status: "Ativo"
+        });
+
+        popup.hidden = true;
+        document.querySelector("[data-testid='mensagem-sucesso']").hidden = false;
+        renderizar();
+      });
+
+      renderizar();
+    })();
+  </script>
+</body>
+</html>
