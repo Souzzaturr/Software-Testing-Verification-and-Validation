@@ -572,7 +572,7 @@ class TestGerarModeloAta(BaseTest):
             identificador_variavel
         )
 
-    # 7. O ator escreve a estrutura do cabeçalho do modelo de ata, na sessão 1, e dentro desse cabeçalho que ele escreveu também, ele escreve também as definições das variáveis que ele definiu na sessão 2, seperadas do resto do texto por espaços.
+    # 7. O ator escreve a estrutura do cabeçalho do modelo de ata, na sessão 1, e dentro desse cabeçalho que ele escreveu também, ele escreve também as identificações das variáveis que ele definiu na sessão 2, seperadas do resto do texto por espaços.
 
         # Define a estrutura do cabeçalho.
         estrutura_cabecalho = (
